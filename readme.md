@@ -1,10 +1,33 @@
-## Search and delete Python tool designed for macOS
+## File Search and Delete CLI
 
-This small script will run a CLI that searches throught the system for the desired files, let's you select which ones you would like to delete and, when the deletion has been completed, it will show a confirmation message.
+A Python command-line tool for finding files by name and removing selected results. Choose to move files to the system Trash (recommended) or permanently delete them. The tool asks you to confirm before changing files and reports any operation that fails.
 
-We have the possibility to set a default language for the tool, if not set, it will fallback to English.
+After confirming, the CLI displays a progress bar as it processes the selected files and reports how long the batch took. Search operations also show a spinner while scanning.
 
-## Screenshots
+### Requirements
+
+- Python 3
+- macOS or another operating system supported by [Send2Trash](https://pypi.org/project/Send2Trash/)
+
+### Install
+
+Clone this repository, then install its dependencies:
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+### Run
+
+```bash
+python3 search_tool.py
+```
+
+Enter a filename or part of a filename, choose the directory to search, select one or more matching files, choose a removal mode, and confirm the operation. The search skips common generated or metadata directories such as `.git`, `node_modules`, and virtual environments.
+
+The interface language is configured in `locales.py` with `CURRENT_LANG` (`"en"` or `"es"`). English is used as the fallback for an unsupported language code.
+
+### Screenshots
 
 <img width="520" height="78" alt="Screenshot 2026-08-29 at 23 40 43" src="https://github.com/user-attachments/assets/6f8972ae-614b-45c5-bc1a-c59a613e4693" />
 <br>↓</br>
