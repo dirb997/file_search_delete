@@ -1,4 +1,5 @@
 import os
+import time
 import questionary
 from send2trash import send2trash
 from halo import Halo
@@ -41,6 +42,31 @@ def get_file_size(path):
 
     except OSError:
         return "Unknown size"
+
+
+def print_progress(current, total):
+    """Print progress for the current batch of file operations."""
+    width = 30
+    percent = int(current / total * 100)
+    filled = int(width * current / total)
+    bar = f"{'=' * filled}{' ' * (width - filled)}"
+    print(t("progress", bar=bar, current=current, total=total, percent=percent))
+
+
+def process_files(file_paths, mode):
+    """Process selected files and return the success count and elapsed seconds."""
+    started_at = time.perf_counter()
+    success_count = 0
+    total = len(file_paths)
+
+    print_progress(0, total)
+    for current, file_path in enumerate(file_paths, start=1):
+        if process_file(file_path, mode=mode, dry_run=False):
+            success_count += 1
+        print_progress(current, total)
+
+    return success_count, time.perf_counter() - started_at
+
 
 def search_files(term, start_path):
     matches = []
@@ -131,12 +157,20 @@ def main():
             confirm = questionary.confirm(confirm_deletion).unsafe_ask()
 
             if confirm:
-                success_count = 0
-                for file_path in selected_files:
-                    if process_file(file_path, mode=choose_deteletion_mode, dry_run=False):
-                        success_count += 1
-                summary_key= "cleanup_trash" if choose_deteletion_mode == "trash" else "cleanup_permanent"
-                print(t(summary_key, success=success_count, total=len(selected_files)))
+                success_count, elapsed_seconds = process_files(
+                    selected_files, mode=choose_deteletion_mode
+                )
+                summary_key = (
+                    "cleanup_trash"
+                    if choose_deteletion_mode == "trash"
+                    else "cleanup_permanent"
+                )
+                print(t(
+                    summary_key,
+                    success=success_count,
+                    total=len(selected_files),
+                    seconds=elapsed_seconds,
+                ))
                 return
             else:
                 print(t("cancelled"))
